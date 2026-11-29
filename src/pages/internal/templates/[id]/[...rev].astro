@@ -40,6 +40,7 @@ export async function getStaticPaths() {
                     ))}
                 </optgroup>
             </Select>
+            <span class="screenshot-version">v{template.revision}</span>
         </span>
     </HeaderLogo>
     <RatingOverview slot="header-legend" />
@@ -64,6 +65,13 @@ export async function getStaticPaths() {
         align-items: center;
         max-width: 100%;
         overflow-wrap: normal;
+    }
+    .screenshot-version,
+    :global(body.screenshot) .versionselector {
+        display: none;
+    }
+    :global(body.screenshot) .screenshot-version {
+        display: inline;
     }
     @media screen and (min-width: 1001px) {
         .versionselector {
