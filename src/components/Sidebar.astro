@@ -51,11 +51,25 @@ const templates = (await getCollection("templates"))
         const desktop = window.matchMedia("(min-width: 1500px)");
         let preferredOpen: boolean | undefined;
         const setOpen = (open: boolean, remember = false) => {
-            if (remember) preferredOpen = open;
-            root.dataset.sidebarOpen = String(open);
-            toggle.setAttribute("aria-expanded", String(open));
+            const state = String(open);
+            if (remember) {
+                preferredOpen = open;
+                try { sessionStorage.setItem("sidebar-open", state); } catch {}
+            }
+            root.dataset.sidebarOpen = state;
+            toggle.setAttribute("aria-expanded", state);
         };
-        setOpen(desktop.matches);
+        const restoreOpen = () => {
+            try {
+                const stored = sessionStorage.getItem("sidebar-open");
+                if (stored === "true" || stored === "false") preferredOpen = stored === "true";
+            } catch {}
+            setOpen(preferredOpen ?? desktop.matches);
+        };
+        restoreOpen();
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) restoreOpen();
+        });
         desktop.addEventListener("change", () => setOpen(preferredOpen ?? desktop.matches));
         toggle.addEventListener("click", () => setOpen(root.dataset.sidebarOpen !== "true", true));
         document.addEventListener("keydown", (event) => {
