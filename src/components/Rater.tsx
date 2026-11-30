@@ -108,9 +108,12 @@ function RatingPicker({ label, rating, setRating, close }: {
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const title = useId();
-    useEffect(() => { dialog.current?.showModal(); }, []);
+    useEffect(() => {
+        dialog.current?.showModal();
+        dialog.current?.focus({ preventScroll: true });
+    }, []);
 
-    return <dialog ref={dialog} class={styles.picker} aria-labelledby={title}
+    return <dialog ref={dialog} class={styles.picker} aria-labelledby={title} autoFocus
         onClose={close} onPointerDown={(event) => {
             if (event.target !== event.currentTarget) return;
             const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
@@ -121,7 +124,7 @@ function RatingPicker({ label, rating, setRating, close }: {
             <h2 id={title}>{label}</h2>
             <div class={styles.options}>
                 {([0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const).map((value) =>
-                    <button key={value} type="button" autoFocus={value === rating}
+                    <button key={value} type="button"
                         aria-pressed={value === rating} onClick={() => {
                             setRating(value);
                             dialog.current?.close();
