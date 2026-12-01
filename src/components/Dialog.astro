@@ -6,7 +6,7 @@ type Props = HTMLAttributes<"dialog">;
 ---
 
 <Dialog {...Astro.props} data-dialog>
-    <p><slot /></p>
+    <p tabindex="-1" autofocus><slot /></p>
     <slot name="buttons" slot="buttons" />
 </Dialog>
 
