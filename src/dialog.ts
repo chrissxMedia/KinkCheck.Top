@@ -8,5 +8,4 @@ export function showDialog(dialog: HTMLDialogElement, trigger: HTMLButtonElement
         }
     }, { once: true });
     dialog.showModal();
-    dialog.focus({ preventScroll: true });
 }

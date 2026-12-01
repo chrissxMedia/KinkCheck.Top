@@ -5,8 +5,8 @@ import type { HTMLAttributes } from "astro/types";
 type Props = HTMLAttributes<"dialog">;
 ---
 
-<Dialog {...Astro.props} autofocus data-dialog>
-    <p><slot /></p>
+<Dialog {...Astro.props} data-dialog>
+    <p tabindex="-1" autofocus><slot /></p>
     <slot name="buttons" slot="buttons" />
 </Dialog>
 
