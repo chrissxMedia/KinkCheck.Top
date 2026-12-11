@@ -4,18 +4,44 @@ import type { template, template_revision } from "../zod";
 import { getEntry } from "astro:content";
 import { drizzle, type NodeSQLiteDatabase } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import { closeSync, existsSync, fsyncSync, mkdtempSync, openSync, renameSync, rmSync } from "node:fs";
-import { dirname } from "node:path";
+import { closeSync, existsSync, fsyncSync, lstatSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { backup } from "node:sqlite";
 import { KCT_DATABASE_FILE, GIT_SHA } from "astro:env/server";
+
+const BACKUP_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+
+function pruneOldBackups(file: string, keepBackup?: string) {
+    const dir = dirname(file);
+    const prefix = `${basename(file)}.`;
+    const keepName = keepBackup ? basename(keepBackup) : undefined;
+    const cutoff = Date.now() - BACKUP_MAX_AGE_MS;
+
+    for (const entry of readdirSync(dir)) {
+        if (entry === keepName || !entry.startsWith(prefix) || !entry.endsWith(".bak")) continue;
+        if (entry.length <= prefix.length + ".bak".length) continue;
+        const path = join(dir, entry);
+        let stat;
+        try {
+            stat = lstatSync(path);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+            throw error;
+        }
+        if (stat.isFile() && stat.mtimeMs < cutoff) {
+            rmSync(path, { force: true });
+        }
+    }
+}
 
 async function openDb(): Promise<NodeSQLiteDatabase<EmptyRelations>> {
     const file = KCT_DATABASE_FILE;
     const existed = existsSync(file);
     const db = drizzle(file);
     db.$client.exec("PRAGMA busy_timeout = 5000");
+    let backupFile: string | undefined;
     if (existed && GIT_SHA) {
-        const backupFile = `${file}.${GIT_SHA.substring(0, 7)}.bak`;
+        backupFile = `${file}.${GIT_SHA.substring(0, 7)}.bak`;
         if (!existsSync(backupFile)) {
             const temporaryDir = mkdtempSync(`${backupFile}.`);
             const temporaryFile = `${temporaryDir}/backup.db`;
@@ -45,6 +71,9 @@ async function openDb(): Promise<NodeSQLiteDatabase<EmptyRelations>> {
     }
     db.$client.exec("PRAGMA journal_mode = WAL");
     migrate(db, { migrationsFolder: "migrations" });
+    if (existed) {
+        pruneOldBackups(file, backupFile);
+    }
     return db;
 }
 
