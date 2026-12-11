@@ -2,6 +2,7 @@
 import LyricBadge from "../components/LyricBadge.astro";
 import Layout from "../layouts/Layout.astro";
 import HeaderLogo from "../components/HeaderLogo.astro";
+import SoundCloudEmbed from "../components/SoundCloudEmbed.astro";
 
 const transbianLines: [string, string][] = [
     ["Snortin' lines of progesterone", "has taken prog"],
@@ -30,11 +31,9 @@ const transbianLines: [string, string][] = [
 
 <Layout title="Trans Lesbian Badges" maxWidth="2000px">
     <HeaderLogo slot="header">Trans Lesbian Badges</HeaderLogo>
-    <div>
-        <iframe
-            src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/782840377&auto_play=false&hide_related=true"
-        ></iframe>
-    </div>
+    <SoundCloudEmbed
+        src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/782840377&auto_play=false&hide_related=true"
+    />
     <main>
         {
             transbianLines.map(([line, description]) => (
@@ -45,15 +44,6 @@ const transbianLines: [string, string][] = [
 </Layout>
 
 <style>
-    div {
-        display: flex;
-    }
-    iframe {
-        width: calc(min(100% - 10ch, 1000px));
-        height: 166px;
-        margin: 5ch auto;
-        border: 0;
-    }
     main {
         display: flex;
         flex-flow: row wrap;

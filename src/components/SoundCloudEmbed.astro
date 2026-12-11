@@ -1,0 +1,179 @@
+---
+import { Button, Card } from "cmdesigns";
+
+interface Props {
+    src: string;
+    title?: string;
+}
+
+const { src, title = "SoundCloud player" } = Astro.props;
+---
+
+<div data-soundcloud-embed data-src={src} data-title={title}>
+    <Card data-soundcloud-consent>
+        <h2>External content from SoundCloud</h2>
+        <p>
+            By clicking below, you consent to SoundCloud using cookies and browser storage for playback and analytics
+            and processing your IP address and browser details, which may involve transfers outside the EEA. Your choice
+            is saved in browser storage until you unload the player.
+        </p>
+        <div>
+            <Button type="button" variant="primary" data-soundcloud-load>Load SoundCloud player</Button>
+            <a href="https://soundcloud.com/pages/privacy" target="_blank" rel="noopener noreferrer">
+                SoundCloud Privacy
+            </a>
+            <a href="https://soundcloud.com/pages/cookies" target="_blank" rel="noopener noreferrer">
+                SoundCloud Cookies
+            </a>
+        </div>
+    </Card>
+    <div data-soundcloud-player inert>
+        <div data-soundcloud-frame></div>
+        <footer>
+            <p>Your consent is saved in browser storage. Unloading revokes it for future visits.</p>
+            <Button type="button" data-soundcloud-unload>Unload player</Button>
+        </footer>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "soundcloud-consent";
+
+    function readConsent(): boolean {
+        try {
+            return localStorage.getItem(STORAGE_KEY) === "1";
+        } catch {
+            return false;
+        }
+    }
+
+    function writeConsent(consented: boolean): void {
+        try {
+            if (consented) localStorage.setItem(STORAGE_KEY, "1");
+            else localStorage.removeItem(STORAGE_KEY);
+        } catch {}
+    }
+
+    const syncAll: ((loaded: boolean) => void)[] = [];
+
+    document.querySelectorAll<HTMLElement>("[data-soundcloud-embed]").forEach((embed) => {
+        const consent = embed.querySelector<HTMLElement>("[data-soundcloud-consent]")!;
+        const player = embed.querySelector<HTMLElement>("[data-soundcloud-player]")!;
+        const frame = embed.querySelector<HTMLElement>("[data-soundcloud-frame]")!;
+        const loadButton = embed.querySelector<HTMLButtonElement>("[data-soundcloud-load]")!;
+        const unloadButton = embed.querySelector<HTMLButtonElement>("[data-soundcloud-unload]")!;
+        const src = embed.dataset.src!;
+        const title = embed.dataset.title!;
+
+        function setLoaded(loaded: boolean): void {
+            if (loaded) {
+                if (!frame.querySelector("iframe")) {
+                    const iframe = document.createElement("iframe");
+                    iframe.src = src;
+                    iframe.title = title;
+                    iframe.referrerPolicy = "no-referrer";
+                    iframe.allow = "autoplay";
+                    frame.replaceChildren(iframe);
+                }
+            } else {
+                frame.replaceChildren();
+            }
+            consent.inert = loaded;
+            player.inert = !loaded;
+        }
+
+        syncAll.push(setLoaded);
+
+        loadButton.addEventListener("click", () => {
+            writeConsent(true);
+            syncAll.forEach((sync) => sync(true));
+            unloadButton.focus();
+        });
+
+        unloadButton.addEventListener("click", () => {
+            writeConsent(false);
+            syncAll.forEach((sync) => sync(false));
+            loadButton.focus();
+        });
+    });
+
+    if (readConsent()) syncAll.forEach((sync) => sync(true));
+
+    window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY && event.key !== null) return;
+        const consented = readConsent();
+        syncAll.forEach((sync) => sync(consented));
+    });
+</script>
+
+<style>
+    [data-soundcloud-embed] {
+        display: grid;
+        width: min(100% - 10ch, 1000px);
+        margin: 5ch auto;
+    }
+    [data-soundcloud-consent],
+    [data-soundcloud-player] {
+        grid-area: 1 / 1;
+    }
+    [inert] {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    [data-soundcloud-consent] :global(.content) {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+    h2 {
+        margin: 0;
+        font-size: 1em;
+    }
+    p {
+        margin: 0;
+        font-family: var(--sans-serif);
+        line-height: 1.45;
+        color: #d0d0d0;
+    }
+    [data-soundcloud-consent] div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+    }
+    a,
+    a:visited {
+        color: #c0c0c0;
+        text-decoration: underline;
+    }
+    a:hover {
+        color: white;
+    }
+    [data-soundcloud-player] {
+        display: flex;
+        flex-direction: column;
+        align-self: start;
+        gap: 0.5rem;
+    }
+    [data-soundcloud-frame] {
+        height: 166px;
+    }
+    [data-soundcloud-frame] > :global(iframe) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem 1rem;
+    }
+    footer p {
+        font-size: 0.9em;
+        color: #b0b0b0;
+    }
+</style>
