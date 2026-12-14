@@ -33,7 +33,7 @@ options.width ??= 1440;
                     scale: 2,
                     localFonts: [
                         {
-                            family: "Unifont",
+                            family: getComputedStyle(content).getPropertyValue("--cm-font-unifont").trim() || "Unifont",
                             src: "https://fonts.chrissx.de/fonts/unifont-14.0.03.otf",
                         }
                     ],
