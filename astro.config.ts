@@ -24,7 +24,7 @@ export default defineConfig({
   security: {
     csp: {
       directives: [
-        "font-src 'self'",
+        "font-src 'self' https://fonts.chrissx.de",
         "frame-src https://w.soundcloud.com",
       ],
       styleDirective: {

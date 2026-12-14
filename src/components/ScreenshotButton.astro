@@ -31,6 +31,12 @@ options.width ??= 1440;
                     type: "png",
                     backgroundColor: "#000",
                     scale: 2,
+                    localFonts: [
+                        {
+                            family: getComputedStyle(content).getPropertyValue("--cm-font-unifont").trim() || "Unifont",
+                            src: "https://fonts.chrissx.de/fonts/unifont-14.0.03.otf",
+                        }
+                    ],
                     embedFonts: true,
                     filename,
                     ...options,
