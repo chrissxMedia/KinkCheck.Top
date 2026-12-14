@@ -1,5 +1,5 @@
 ---
-import { Button, Field, Select } from "cmdesigns";
+import { Button, TextField, Select } from "cmdesigns";
 import { matchingWeights, type MatchingWeights } from "../base";
 
 interface Props {
@@ -12,7 +12,7 @@ const { id, other, weights = "flat" } = Astro.props;
 ---
 
 <form action={`/internal/checks/${encodeURIComponent(id)}/match`} method="get">
-    <Field id="match-check-id" name="other" label="Match with" type="text"
+    <TextField id="match-check-id" name="other" label="Match with" type="text"
         value={other} placeholder="Check ID" required />
     <label>
         Weights
