@@ -1,0 +1,59 @@
+---
+import { Button, Dialog } from "cmdesigns";
+
+interface Props {
+    id: string;
+    title: string;
+    confirm: string;
+    exit: string;
+}
+
+const { id, title, confirm, exit } = Astro.props;
+---
+
+<Dialog data-notice={id} aria-labelledby={id} aria-describedby={`${id}-description`}>
+    <h3 id={id}>{title}</h3>
+    <p id={`${id}-description`}><slot /></p>
+    <Button slot="buttons" href={exit}>Leave</Button>
+    <Button slot="buttons" variant="primary">{confirm}</Button>
+</Dialog>
+
+<script>
+    const notices = document.querySelectorAll<HTMLDialogElement>("dialog[data-notice]").values();
+
+    function showNext() {
+        for (const dialog of notices) {
+            const key = dialog.dataset.notice!;
+            try {
+                if (localStorage.getItem(key) === "1") continue;
+            } catch {}
+
+            dialog.addEventListener("cancel", (event) => event.preventDefault());
+            dialog.querySelector("button")!.addEventListener("click", () => {
+                try { localStorage.setItem(key, "1"); } catch {}
+                dialog.close();
+                showNext();
+            });
+            dialog.showModal();
+            dialog.focus();
+            return;
+        }
+    }
+
+    showNext();
+</script>
+
+<style>
+    dialog {
+        outline: none;
+        box-sizing: border-box;
+        width: calc(100% - 2rem);
+    }
+    p {
+        font-family: var(--sans-serif);
+        margin: 0;
+    }
+    dialog > :global(div) {
+        flex-wrap: wrap;
+    }
+</style>

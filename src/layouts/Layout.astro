@@ -2,6 +2,7 @@
 import { BaseLayout, Footer } from "cmdesigns";
 import favicon from "../favicon.png";
 import { version } from "../../package.json";
+import Notice from "../components/Notice.astro";
 import Sidebar from "../components/Sidebar.astro";
 import ScreenshotButton from "../components/ScreenshotButton.astro";
 import type { SnapdomOptions } from "@zumer/snapdom";
@@ -28,6 +29,13 @@ const internal = Astro.url.pathname.startsWith("/internal");
     site={{ name: "KinkCheck.Top", titleFormat: "{title} | KinkCheck.Top" }}
     noindex={internal}
 >
+    {GIT_REF !== "daddy" && <Notice id="bottom-privacy" title="Bottom.KinkCheck.Top is a beta" confirm="I understand" exit="https://KinkCheck.Top/">
+        <strong>Do not enter private information here.</strong> Use made-up ratings and details for testing.
+        To fill out a real check, visit <a href="https://KinkCheck.Top/">KinkCheck.Top</a>.
+    </Notice>}
+    {internal && <Notice id="internal-testing" title="Internal pages are for invited testers only" confirm="I’ve arranged for testing" exit="/">
+        You may only access these pages if you’ve arranged to test them with us. Otherwise, please leave.
+    </Notice>}
     <div class:list={{ page: internal }}>
         <div id="content" style={{ minWidth, maxWidth }}>
             <header class:list={{ "with-sidebar": internal }}>
