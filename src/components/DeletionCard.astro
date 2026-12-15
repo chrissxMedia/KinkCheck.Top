@@ -1,0 +1,136 @@
+---
+import { Button, Card } from "cmdesigns";
+import Dialog from "./Dialog.astro";
+
+interface Props {
+    id: string;
+}
+---
+
+<Card as="aside" hidden data-check-id={Astro.props.id}>
+    <div class="row">
+        <div class="description">
+            <div class="row">
+                <strong>Your deletion code:</strong>
+                <code></code>
+                <Button type="button" data-copy aria-label="Copy deletion code" title="Copy deletion code">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <rect x="8" y="8" width="13" height="13" rx="2" />
+                        <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
+                    </svg>
+                </Button>
+                <span role="status"></span>
+            </div>
+            <p>
+                The code is saved in this browser. Keep a private copy. Anyone with the code can delete this Check.
+                If you lose this device or switch browsers, <a href="/privacy">email us the code to request deletion</a>.
+            </p>
+        </div>
+        <Button type="button" variant="danger" data-delete>Delete Check</Button>
+    </div>
+    <Dialog aria-label="Delete Check">
+        Delete this Check from the server? Its link will stop working. This cannot be undone.
+        <span role="alert"></span>
+        <Button slot="buttons" data-close>Cancel</Button>
+        <Button slot="buttons" variant="danger" data-confirm-delete>Delete Check</Button>
+    </Dialog>
+</Card>
+
+<script>
+    import { actions } from "astro:actions";
+    import { showDialog } from "../dialog";
+
+    function setupDeletion(card: HTMLElement) {
+        const id = card.dataset.checkId!;
+        const key = `deletionCode:${id}`;
+        let code: string | null;
+        try { code = localStorage.getItem(key); } catch { return; }
+        if (!code) return;
+
+        const deletionCode = code;
+        const output = card.querySelector("code")!;
+        output.textContent = deletionCode;
+        card.hidden = false;
+
+        const status = card.querySelector<HTMLElement>('[role="status"]')!;
+        card.querySelector("[data-copy]")!.addEventListener("click", async () => {
+            try {
+                if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(deletionCode);
+                } else {
+                    // The Clipboard API is unavailable over plain HTTP.
+                    const selection = window.getSelection()!;
+                    selection.selectAllChildren(output);
+                    if (!document.execCommand("copy")) throw new Error();
+                    selection.removeAllRanges();
+                }
+                status.textContent = "Copied!";
+            } catch {
+                status.textContent = "Copy failed. Select the code and copy it manually.";
+            }
+        });
+
+        const button = card.querySelector<HTMLButtonElement>("[data-delete]")!;
+        const dialog = card.querySelector("dialog")!;
+        const message = dialog.querySelector("span")!;
+        const confirm = dialog.querySelector<HTMLButtonElement>("[data-confirm-delete]")!;
+        button.addEventListener("click", () => {
+            message.textContent = "";
+            showDialog(dialog, button);
+        });
+        confirm.addEventListener("click", async () => {
+            confirm.disabled = true;
+            try {
+                const { error } = await actions.check.delete({ id, deletionCode });
+                if (error) throw error;
+                try { localStorage.removeItem(key); } catch {}
+                window.location.replace("/");
+            } catch (error) {
+                message.textContent = error instanceof Error ? error.message : "Couldn't delete Check.";
+                confirm.disabled = false;
+            }
+        });
+    }
+
+    document.querySelectorAll<HTMLElement>("aside[data-check-id]").forEach(setupDeletion);
+</script>
+
+<style>
+    :global(aside[data-check-id]) {
+        margin: 1rem;
+        font-family: var(--sans-serif);
+    }
+    code {
+        font-family: var(--unifont);
+    }
+    :global(body.screenshot aside[data-check-id]) {
+        display: none;
+    }
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+    .description .row {
+        gap: 0.5rem;
+    }
+    .description {
+        flex: 1 1 30rem;
+        min-width: 0;
+    }
+    .description :global([data-copy]) {
+        padding: 0.5em;
+    }
+    span {
+        display: block;
+    }
+    code {
+        user-select: all;
+        overflow-wrap: anywhere;
+    }
+    p {
+        margin: 0.4rem 0 0;
+        font-size: 0.9rem;
+    }
+</style>

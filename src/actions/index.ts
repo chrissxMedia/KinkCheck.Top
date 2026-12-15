@@ -1,8 +1,16 @@
+import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { z } from "astro/zod";
 import { nanoid } from "nanoid";
 import { defineAction, ActionError } from "astro:actions";
 import { db, getTemplateVersion } from "../db";
 import { Check, checkInsertSchema } from "../db/config";
 import { decodeKinkCheck, encodeKinkCheck } from "../base";
+
+function checkId(deletionCode: string) {
+    // 96 bits encoded as 16 characters in Nano ID's URL-safe alphabet.
+    return createHash("sha256").update(deletionCode).digest("base64url").slice(0, 16);
+}
 
 export const server = {
     check: {
@@ -24,7 +32,8 @@ export const server = {
                     throw new ActionError({ code: "BAD_REQUEST", message: `invalid data: ${e}` });
                 }
 
-                const id = nanoid(16);
+                const deletionCode = nanoid();
+                const id = checkId(deletionCode);
 
                 await db.insert(Check).values({
                     id,
@@ -34,7 +43,19 @@ export const server = {
                     data,
                 });
 
-                return { id };
+                return { id, deletionCode };
+            },
+        }),
+        delete: defineAction({
+            input: z.object({
+                id: z.string().regex(/^[A-Za-z0-9_-]{16}$/),
+                deletionCode: z.string().regex(/^[A-Za-z0-9_-]{21}$/),
+            }),
+            handler: async ({ id, deletionCode }) => {
+                if (checkId(deletionCode) !== id) {
+                    throw new ActionError({ code: "FORBIDDEN", message: "Invalid deletion code." });
+                }
+                await db.delete(Check).where(eq(Check.id, id));
             },
         }),
     },
