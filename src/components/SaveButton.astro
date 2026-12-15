@@ -44,6 +44,14 @@ const { template_id, template_revision } = Astro.props;
                 const { actions } = await import("astro:actions");
                 const { data, error } = await actions.check.save({ ...props, data: JSON.parse(saved) });
                 if (error) throw error;
+                try {
+                    localStorage.setItem(`deletionCode:${data.id}`, data.deletionCode);
+                } catch {
+                    message.style.overflowWrap = "anywhere";
+                    message.textContent = `Check saved, but this browser couldn't store your deletion code. Copy it now and keep it private: ${data.deletionCode}`;
+                    showDialog(errorDialog, button);
+                    await new Promise<void>(resolve => errorDialog.addEventListener("close", () => resolve(), { once: true }));
+                }
                 window.location.href = `/internal/checks/${data.id}`;
             } catch (error) {
                 button.disabled = false;
