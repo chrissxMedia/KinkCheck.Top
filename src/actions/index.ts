@@ -49,7 +49,7 @@ export const server = {
         delete: defineAction({
             input: z.object({
                 id: z.string().regex(/^[A-Za-z0-9_-]{16}$/),
-                deletionCode: z.string().regex(/^[A-Za-z0-9_-]{21}(?:[A-Za-z0-9_-]{22})?$/),
+                deletionCode: z.string().regex(/^[A-Za-z0-9_-]{21}$/),
             }),
             handler: async ({ id, deletionCode }) => {
                 if (checkId(deletionCode) !== id) {
