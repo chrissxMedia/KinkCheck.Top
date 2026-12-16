@@ -6,6 +6,9 @@ import { cmFonts } from "cmdesigns/fonts";
 // https://astro.build/config
 export default defineConfig({
   site: process.env.GIT_REF !== "daddy" ? "https://Bottom.KinkCheck.Top" : "https://KinkCheck.Top",
+  redirects: {
+    "/privacy": "https://chrissx.de/privacy/#kinkcheck-top",
+  },
   integrations: [preact()],
   fonts: [cmFonts.unifont, cmFonts.inter, cmFonts.ubuntu],
   // Keep the content data-store in the project .astro so `astro sync` (build mode)
