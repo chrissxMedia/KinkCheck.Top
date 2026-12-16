@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import type { APIContext, AstroRuntimeLogger } from "astro";
+import type { AstroRuntimeLogger } from "astro";
 import { getActionContext } from "astro:actions";
 import { GIT_REF } from "astro:env/server";
 import { Address6 } from "ip-address";
@@ -70,9 +70,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
                 headers: { "Retry-After": String(result.retryAfter) },
             });
         }
-
-        context.logger.info(`Action ${action.name} called from ${key} (${ip})`);
     }
 
-    return next();
+    const response = await next();
+    if (action && response.status >= 500) {
+        context.logger.error(`Action ${action.name} failed with HTTP ${response.status}`);
+    }
+    return response;
 });
