@@ -1,14 +1,15 @@
 ---
 import { getCollection } from "astro:content";
+import { GIT_REF } from "astro:env/server";
 import { Select } from "cmdesigns";
-import HeaderLogo from "../../../../components/HeaderLogo.astro";
-import KinkCheck from "../../../../components/KinkCheck";
-import RatingOverview from "../../../../components/RatingOverview.astro";
-import { getTemplateVersion } from "../../../../db";
-import Layout from "../../../../layouts/Layout.astro";
-import ClearButton from "../../../../components/ClearButton.astro";
-import SaveButton from "../../../../components/SaveButton.astro";
-import ErrorPage from "../../../../layouts/ErrorPage.astro";
+import HeaderLogo from "../../../components/HeaderLogo.astro";
+import KinkCheck from "../../../components/KinkCheck";
+import RatingOverview from "../../../components/RatingOverview.astro";
+import { getTemplateVersion } from "../../../db";
+import Layout from "../../../layouts/Layout.astro";
+import ClearButton from "../../../components/ClearButton.astro";
+import SaveButton from "../../../components/SaveButton.astro";
+import ErrorPage from "../../../layouts/ErrorPage.astro";
 
 const { id, rev } = Astro.params;
 const template = id && (await getTemplateVersion(id, rev));
@@ -27,30 +28,31 @@ export async function getStaticPaths() {
 {template ? <Layout title={`${template.name} ${template.revision}`} screenshotOptions={{ width: 1500 }} maxWidth="1800px">
     <HeaderLogo slot="header">
         <span class="smol template-version">
-            {template.name}&nbsp;
-            <Select class="versionselector" aria-label="Template version">
-                <option value={`/internal/templates/${template.id}/`} selected={!rev}>
-                    latest (v{template.revisions[0].revision})
-                </option>
-                <optgroup label="Versions">
-                    {template.revisions.map(({ revision }) => (
-                        <option value={`/internal/templates/${template.id}/${revision}/`} selected={rev === revision}>
-                            v{revision}
-                        </option>
-                    ))}
-                </optgroup>
-            </Select>
-            <span class="screenshot-version">v{template.revision}</span>
+            {template.name}&nbsp;{GIT_REF !== "daddy" ? <>
+                <Select class="versionselector" aria-label="Template version">
+                    <option value={`/templates/${template.id}/`} selected={!rev}>
+                        latest (v{template.revisions[0].revision})
+                    </option>
+                    <optgroup label="Versions">
+                        {template.revisions.map(({ revision }) => (
+                            <option value={`/templates/${template.id}/${revision}/`} selected={rev === revision}>
+                                v{revision}
+                            </option>
+                        ))}
+                    </optgroup>
+                </Select>
+                <span class="screenshot-version">v{template.revision}</span>
+            </> : <>v{template.revision}</>}
         </span>
     </HeaderLogo>
     <RatingOverview slot="header-legend" />
     <KinkCheck kinks={template.kinks} store={template.id} client:load />
     <ClearButton store={template.id} slot="bottom-nav" />
-    <SaveButton
+    {GIT_REF !== "daddy" && <SaveButton
         template_id={template.id}
         template_revision={template.revision}
         slot="bottom-nav"
-    />
+    />}
 </Layout> : <ErrorPage title="Template not found" detail="Template not found"><a href="/">Start a new check</a></ErrorPage>}
 
 <script>

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { GIT_REF } from "astro:env/server";
 import { TextField } from "cmdesigns";
 import SettingTabs from "./SettingTabs.astro";
 
@@ -11,13 +12,15 @@ const templates = (await getCollection("templates"))
     <nav>
         <h2>Templates</h2>
         {templates.map((template) => (
-            <a href={`/internal/templates/${template.id}/`}>{template.data.name}</a>
+            <a href={`/templates/${template.id}/`}>{template.data.name}</a>
         ))}
-        <hr />
-        <h2>Checks</h2>
-        <form id="check-nav">
-            <TextField id="check-id" name="id" label="Check ID" aria-label="Check ID" type="text" placeholder="Enter Check ID..." required />
-        </form>
+        {GIT_REF !== "daddy" && <>
+            <hr />
+            <h2>Checks</h2>
+            <form id="check-nav">
+                <TextField id="check-id" name="id" label="Check ID" aria-label="Check ID" type="text" placeholder="Enter Check ID..." required />
+            </form>
+        </>}
         <hr />
         <h2>Settings</h2>
         <SettingTabs id="rater-palette" label="Color scheme" options={[
@@ -87,7 +90,7 @@ const templates = (await getCollection("templates"))
     document.querySelector<HTMLFormElement>("#check-nav")?.addEventListener("submit", (event) => {
         event.preventDefault();
         const id = document.querySelector<HTMLInputElement>("#check-id")?.value.trim();
-        if (id) window.location.href = `/internal/checks/${encodeURIComponent(id)}/`;
+        if (id) window.location.href = `/checks/${encodeURIComponent(id)}/`;
     });
 </script>
 
