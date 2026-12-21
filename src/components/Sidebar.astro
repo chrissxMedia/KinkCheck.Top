@@ -28,6 +28,10 @@ const templates = (await getCollection("templates"))
             ["gradient", "Gradient"],
             ["split", "Split"],
         ]} />
+        <SettingTabs id="rater-symbols" label="Symbols" options={[
+            ["off", "Off"],
+            ["on", "On"],
+        ]} />
         <SettingTabs id="rater-step" label="Rating input" touchDefault="picker" options={[
             ["full", "Full steps"],
             ["half", "Half steps"],
