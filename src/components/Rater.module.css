@@ -55,6 +55,68 @@
     background: linear-gradient(135deg, var(--rater-lower) var(--rater-first-stop, 0%), var(--rater-upper) var(--rater-second-stop, 100%));
 }
 
+:global(:root[data-rater-symbols="on"]) .rating {
+    position: relative;
+    color: black;
+
+    /* Center the visible glyphs using Unifont’s 64 units per em. */
+    &::before,
+    &::after {
+        position: absolute;
+        inset: 0;
+
+        /* Safari renders the marks slightly left of Chromium. */
+        margin-inline: .8% -.8%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: bold 1.2em/0 var(--unifont);
+        transform: translate(-.0313em, -.0938em);
+    }
+
+    &[data-rating$=".5"] {
+        &::before { inset: 0 42% 42% 0; }
+        &::after { inset: 42% 0 0 42%; }
+
+        &::before,
+        &::after {
+            font-size: .73em;
+        }
+    }
+
+    &[data-rating="0"]::before {
+        content: "?";
+        transform: translateY(-.0625em);
+    }
+
+    &[data-rating^="1"]::before { content: "♥"; }
+
+    &[data-rating="1.5"]::after,
+    &[data-rating^="2"]::before {
+        content: "+";
+    }
+
+    &[data-rating="2.5"]::after,
+    &[data-rating^="3"]::before {
+        content: "~";
+        transform: translate(-.0313em, .2188em);
+    }
+
+    &[data-rating="3.5"]::after,
+    &[data-rating^="4"]::before {
+        content: "−";
+        transform: translateY(-.0938em);
+        color: white;
+    }
+
+    &[data-rating="4.5"]::after,
+    &[data-rating="5"]::before {
+        content: "×";
+        transform: translateY(-.0938em);
+        color: white;
+    }
+}
+
 .clickable,
 .clickable * {
     cursor: pointer;
