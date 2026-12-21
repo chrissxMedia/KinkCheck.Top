@@ -52,7 +52,7 @@ const { template_id, template_revision } = Astro.props;
                     showDialog(errorDialog, button);
                     await new Promise<void>(resolve => errorDialog.addEventListener("close", () => resolve(), { once: true }));
                 }
-                window.location.href = `/internal/checks/${data.id}`;
+                window.location.href = `/checks/${data.id}`;
             } catch (error) {
                 button.disabled = false;
                 message.textContent = error instanceof Error ? error.message : "Couldn't save check";

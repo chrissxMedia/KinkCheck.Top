@@ -81,10 +81,10 @@ jobs:
               --tmpfs /data:uid=1000,gid=1000,mode=0700 \
               -p 127.0.0.1:4321:4321 "$DOCKER_IMAGE"
             deadline=$((SECONDS + 30))
-            for path in / /internal/checks/test/; do
+            for path in / /checks/test/; do
               while true; do
                 test "$(docker inspect -f '{{.State.Running}}' kinkcheck-smoke)" = true
-                if test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:4321$path")" = 200; then
+                if test "$(curl -sL -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:4321$path")" = 200; then
                   break
                 fi
                 if (( SECONDS >= deadline )); then
