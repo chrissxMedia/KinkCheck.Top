@@ -64,6 +64,11 @@ const internal = Astro.url.pathname.startsWith("/internal");
             padding-right: 250px;
         }
     }
+    @media screen and (width >= 1500px) and (prefers-reduced-motion: no-preference) {
+        :global(:root[data-sidebar-ready="true"]) .page {
+            transition: padding-right 200ms ease;
+        }
+    }
     div#content {
         flex: 1;
         min-width: 0;

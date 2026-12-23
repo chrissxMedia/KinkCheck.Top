@@ -65,14 +65,18 @@ const templates = (await getCollection("templates"))
                 try { sessionStorage.setItem("sidebar-open", state); } catch {}
             }
             root.dataset.sidebarOpen = state;
+            sidebar.inert = !open;
             toggle.setAttribute("aria-expanded", state);
         };
         const restoreOpen = () => {
+            delete root.dataset.sidebarReady;
             try {
                 const stored = sessionStorage.getItem("sidebar-open");
                 if (stored === "true" || stored === "false") preferredOpen = stored === "true";
             } catch {}
             setOpen(preferredOpen ?? desktop.matches);
+            void sidebar.offsetWidth;
+            root.dataset.sidebarReady = "true";
         };
         restoreOpen();
         window.addEventListener("pageshow", (event) => {
@@ -132,22 +136,27 @@ const templates = (await getCollection("templates"))
         display: none;
     }
     #sidebar {
-        display: none;
         box-sizing: border-box;
         width: 250px;
         height: 100dvh;
         position: fixed;
         top: 0;
         right: 0;
+        z-index: 10;
         flex: none;
         overflow-y: auto;
         overscroll-behavior-y: contain;
         padding: 3.5rem 1rem 1rem;
         border-left: 1px solid #666;
         background: black;
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
     }
     :global(:root[data-sidebar-open="true"]) #sidebar {
-        display: block;
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
     }
     nav {
         display: flex;
@@ -195,7 +204,9 @@ const templates = (await getCollection("templates"))
     }
     @media screen and (width >= 1500px) {
         :global(:root:not([data-sidebar-open="false"])) #sidebar {
-            display: block;
+            transform: translateX(0);
+            visibility: visible;
+            pointer-events: auto;
         }
         :global(:root:not([data-sidebar-open="false"]) #menu-toggle::before) {
             content: "×";
@@ -203,9 +214,25 @@ const templates = (await getCollection("templates"))
     }
     @media screen and (width < 1500px) {
         #sidebar {
-            z-index: 10;
             max-width: 85vw;
+            box-shadow: -8px 0 24px #0000;
+        }
+        :global(:root[data-sidebar-open="true"]) #sidebar {
             box-shadow: -8px 0 24px #0009;
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        :global(:root[data-sidebar-ready="true"]) #sidebar {
+            transition:
+                transform 200ms ease,
+                box-shadow 200ms ease,
+                visibility 0s linear 200ms;
+        }
+        :global(:root[data-sidebar-ready="true"][data-sidebar-open="true"]) #sidebar {
+            transition:
+                transform 200ms ease,
+                box-shadow 200ms ease,
+                visibility 0s;
         }
     }
 </style>
