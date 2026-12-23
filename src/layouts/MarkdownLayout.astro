@@ -6,7 +6,7 @@ const { frontmatter } = Astro.props;
 ---
 
 <Layout title={frontmatter.title} maxWidth="120ch">
-    <header><HeaderLogo>{frontmatter.title}</HeaderLogo></header>
+    <HeaderLogo slot="header">{frontmatter.title}</HeaderLogo>
     <main>
         <slot />
     </main>

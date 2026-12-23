@@ -7,6 +7,7 @@ import Layout from "../../layouts/Layout.astro";
 <Layout
     title="Merch Designs"
     screenshotOptions={{ width: 200, scale: 20 }}
+    maxWidth="max-content"
 >
     <div class="c">
         <HeaderLogo />
@@ -20,7 +21,6 @@ import Layout from "../../layouts/Layout.astro";
 
 <style>
     :global(div#content) {
-        width: max-content;
         font-size: 16pt;
     }
 
