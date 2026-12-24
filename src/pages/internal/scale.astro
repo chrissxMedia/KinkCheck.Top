@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import HeaderLogo from "../../components/HeaderLogo.astro";
 ---
 
-<Layout title="Top Scale">
+<Layout title="Top Scale" maxWidth="max-content">
     <HeaderLogo slot="header">Top Scale</HeaderLogo>
     <main>
         <input type="range" min="0" max="1" step="0.000001" />
@@ -14,9 +14,6 @@ import HeaderLogo from "../../components/HeaderLogo.astro";
 </Layout>
 
 <style>
-    :global(div#content) {
-        width: max-content;
-    }
     main {
         width: 500px;
     }

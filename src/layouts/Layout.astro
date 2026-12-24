@@ -60,12 +60,12 @@ const internal = Astro.url.pathname.startsWith("/internal");
         align-items: flex-start;
     }
     @media screen and (width >= 1500px) {
-        :global(:root:not([data-sidebar-open="false"])) .page {
+        :global(:root:not([data-sidebar-open="false"]) body) {
             padding-right: 250px;
         }
     }
     @media screen and (width >= 1500px) and (prefers-reduced-motion: no-preference) {
-        :global(:root[data-sidebar-ready="true"]) .page {
+        :global(:root[data-sidebar-ready="true"] body) {
             transition: padding-right 200ms ease;
         }
     }

@@ -11,7 +11,7 @@ if (!template) {
 }
 ---
 
-<Layout title={`${template.name} ${template.revision} (smol)`} screenshotOptions={{ width: 1000 }}>
+<Layout title={`${template.name} ${template.revision} (smol)`} screenshotOptions={{ width: 1000 }} minWidth="250px" maxWidth="900px">
     <HeaderLogo slot="header">
         <span class="smol">v{template.revision}</span>
     </HeaderLogo>
@@ -21,8 +21,6 @@ if (!template) {
 
 <style>
     :global(div#content) {
-        min-width: 250px;
-        max-width: 900px;
         font-size: 6pt;
     }
 </style>

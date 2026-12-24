@@ -3,7 +3,7 @@ import HeaderLogo from "../components/HeaderLogo.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout title="Flag Generator" screenshotOptions={{ width: 600 }}>
+<Layout title="Flag Generator" screenshotOptions={{ width: 600 }} maxWidth="max-content">
     <HeaderLogo slot="header">Flag Generator</HeaderLogo>
     <main id="flag-generator">
         <input type="text" placeholder="trans, rat, ant, ..." aria-label="Flag letters"
@@ -53,8 +53,6 @@ import Layout from "../layouts/Layout.astro";
         flex: 1;
     }
     :global(div#content) {
-        width: max-content;
-        max-width: 100%;
         font-size: 20px;
     }
     @media screen and (width <= 667px) {
