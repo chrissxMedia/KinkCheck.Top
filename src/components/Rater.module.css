@@ -52,7 +52,7 @@
 }
 
 .rating[data-rating$=".5"] {
-    background: linear-gradient(135deg, var(--rater-lower) var(--rater-first-stop, 0%), var(--rater-upper) var(--rater-second-stop, 100%));
+    background: linear-gradient(135deg, var(--rater-lower) var(--rater-first-stop, 50%), var(--rater-upper) var(--rater-second-stop, 50%));
 }
 
 :global(:root[data-rater-symbols="on"]) .rating {

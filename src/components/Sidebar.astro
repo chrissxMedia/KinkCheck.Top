@@ -28,8 +28,8 @@ const templates = (await getCollection("templates"))
             ["okabe-ito", "Okabe-Ito"],
         ]} />
         <SettingTabs id="rater-half-step" label="Half-steps" options={[
-            ["gradient", "Gradient"],
             ["split", "Split"],
+            ["gradient", "Gradient"],
         ]} />
         <SettingTabs id="rater-symbols" label="Symbols" options={[
             ["off", "Off"],
@@ -105,9 +105,9 @@ const templates = (await getCollection("templates"))
         --rating-3: #f0e442;
         --rating-4: #d55e00;
     }
-    :global(:root[data-rater-half-step="split"]) {
-        --rater-first-stop: 50%;
-        --rater-second-stop: 50%;
+    :global(:root[data-rater-half-step="gradient"]) {
+        --rater-first-stop: 0%;
+        --rater-second-stop: 100%;
     }
     :global(#menu-toggle) {
         position: fixed;
