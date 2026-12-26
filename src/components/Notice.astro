@@ -11,7 +11,7 @@ interface Props {
 const { id, title, confirm, exit } = Astro.props;
 ---
 
-<Dialog data-notice={id} aria-labelledby={id} aria-describedby={`${id}-description`}>
+<Dialog autofocus data-notice={id} aria-labelledby={id} aria-describedby={`${id}-description`}>
     <h3 id={id}>{title}</h3>
     <p id={`${id}-description`}><slot /></p>
     <Button slot="buttons" href={exit}>Leave</Button>
@@ -35,7 +35,6 @@ const { id, title, confirm, exit } = Astro.props;
                 showNext();
             });
             dialog.showModal();
-            dialog.focus();
             return;
         }
     }
