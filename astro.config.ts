@@ -1,5 +1,4 @@
 import { defineConfig, envField } from "astro/config";
-import preact from "@astrojs/preact";
 import node from "@astrojs/node";
 import { cmFonts } from "cmdesigns/fonts";
 
@@ -9,7 +8,6 @@ export default defineConfig({
   redirects: {
     "/privacy": "https://chrissx.de/privacy/#kinkcheck-top",
   },
-  integrations: [preact()],
   fonts: [cmFonts.unifont, cmFonts.inter, cmFonts.ubuntu],
   // Keep the content data-store in the project .astro so `astro sync` (build mode)
   // and vitest (dev mode, root/.astro) read the same store instead of sync writing

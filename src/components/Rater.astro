@@ -1,0 +1,150 @@
+---
+import { formatRating } from "../base";
+import type { validRating } from "../zod";
+
+interface Props {
+    label?: string;
+    text?: string;
+    rating: validRating;
+    interactive?: boolean;
+}
+const { label, text, rating, interactive } = Astro.props;
+---
+
+<div class="rater">
+    <button type="button" data-rating={rating} tabindex={interactive ? undefined : -1}
+        aria-label={`${label ?? text ?? "Rating"}, ${formatRating(rating)}`}></button>
+    {text && <span>{text}</span>}
+</div>
+
+<style is:global>
+    :root {
+        --rating-0: silver;
+        --rating-1: #00e0e0;
+        --rating-2: #00c020;
+        --rating-3: #eeee20;
+        --rating-4: #d02000;
+        --rating-5: #333;
+    }
+
+    .rater {
+        display: flex;
+        flex-direction: row;
+    }
+
+    [data-rating] {
+        box-sizing: border-box;
+        flex-shrink: 0;
+        width: 1em;
+        height: 1em;
+        border: none;
+        border-radius: 0;
+        margin-right: .1875em;
+        padding: 0 .5em;
+    }
+
+    [data-rating="0"] { background: var(--rating-0); }
+    [data-rating="1"] { background: var(--rating-1); }
+    [data-rating="2"] { background: var(--rating-2); }
+    [data-rating="3"] { background: var(--rating-3); }
+    [data-rating="4"] { background: var(--rating-4); }
+    [data-rating="5"] { background: var(--rating-5); }
+
+    [data-rating="1.5"] {
+        --rater-lower: var(--rating-1);
+        --rater-upper: var(--rating-2);
+    }
+
+    [data-rating="2.5"] {
+        --rater-lower: var(--rating-2);
+        --rater-upper: var(--rating-3);
+    }
+
+    [data-rating="3.5"] {
+        --rater-lower: var(--rating-3);
+        --rater-upper: var(--rating-4);
+    }
+
+    [data-rating="4.5"] {
+        --rater-lower: var(--rating-4);
+        --rater-upper: var(--rating-5);
+    }
+
+    [data-rating$=".5"] {
+        background: linear-gradient(135deg, var(--rater-lower) var(--rater-first-stop, 50%), var(--rater-upper) var(--rater-second-stop, 50%));
+    }
+
+    :root[data-rater-symbols="on"] [data-rating] {
+        position: relative;
+        color: black;
+
+        /* Center the visible glyphs using Unifont’s 64 units per em. */
+        &::before,
+        &::after {
+            position: absolute;
+            inset: 0;
+
+            /* Safari renders the marks slightly left of Chromium. */
+            margin-inline: .8% -.8%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font: bold 1.2em/0 var(--unifont);
+            transform: translate(-.0313em, -.0938em);
+        }
+
+        &[data-rating$=".5"] {
+            &::before { inset: 0 42% 42% 0; }
+            &::after { inset: 42% 0 0 42%; }
+
+            &::before,
+            &::after {
+                font-size: .73em;
+            }
+        }
+
+        &[data-rating="0"]::before {
+            content: "?";
+            transform: translateY(-.0625em);
+        }
+
+        &[data-rating^="1"]::before { content: "♥"; }
+
+        &[data-rating="1.5"]::after,
+        &[data-rating^="2"]::before {
+            content: "+";
+        }
+
+        &[data-rating="2.5"]::after,
+        &[data-rating^="3"]::before {
+            content: "~";
+            transform: translate(-.0313em, .2188em);
+        }
+
+        &[data-rating="3.5"]::after,
+        &[data-rating^="4"]::before {
+            content: "−";
+            transform: translateY(-.0938em);
+            color: white;
+        }
+
+        &[data-rating="4.5"]::after,
+        &[data-rating="5"]::before {
+            content: "×";
+            transform: translateY(-.0938em);
+            color: white;
+        }
+    }
+
+    [data-kid] .rater,
+    [data-kid] .rater * {
+        cursor: pointer;
+        user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+    }
+
+    .rater span {
+        margin-top: -.05em;
+    }
+</style>

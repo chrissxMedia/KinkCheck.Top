@@ -12,12 +12,10 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
-    "@astrojs/preact": "^6.1.7",
     "astro": "^7.5.1",
     "drizzle-orm": "1.0.0-rc.6",
     "ip-address": "^10.7.1",
-    "nanoid": "^6.0.2",
-    "preact": "^11.3.0"
+    "nanoid": "^6.0.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,0 +1,21 @@
+---
+import type { TRData } from "../zod";
+import type { kinkcheck } from "../base";
+import Category from "./Category.astro";
+
+type Props = TRData & Partial<kinkcheck>;
+const { kinks, ratings } = Astro.props;
+---
+
+<main>
+    {kinks.map(([cat, rows], i) => <Category {cat} kinks={rows} ratings={ratings?.[i]} />)}
+</main>
+
+<style>
+    main {
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: space-evenly;
+        column-gap: 2ch;
+    }
+</style>

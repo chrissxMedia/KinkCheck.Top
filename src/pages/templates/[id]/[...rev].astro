@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import { GIT_REF } from "astro:env/server";
 import { Select } from "cmdesigns";
 import HeaderLogo from "../../../components/HeaderLogo.astro";
-import KinkCheck from "../../../components/KinkCheck";
+import KinkCheck from "../../../components/KinkCheck.astro";
 import RatingOverview from "../../../components/RatingOverview.astro";
 import { getTemplateVersion } from "../../../db";
 import Layout from "../../../layouts/Layout.astro";
@@ -19,7 +19,7 @@ if (!template) Astro.response.status = 404;
 export async function getStaticPaths() {
     const templates = await getCollection("templates");
     return templates.flatMap((t) => [
-        { params: { id: t.id } },
+        { params: { id: t.id, rev: undefined } },
         ...t.data.revisions.map(({ revision }) => ({ params: { id: t.id, rev: revision } })),
     ]);
 }
@@ -46,7 +46,7 @@ export async function getStaticPaths() {
         </span>
     </HeaderLogo>
     <RatingOverview slot="header-legend" />
-    <KinkCheck kinks={template.kinks} store={template.id} client:load />
+    <KinkCheck kinks={template.kinks} store={template.id} />
     <ClearButton store={template.id} slot="bottom-nav" />
     {GIT_REF !== "daddy" && <SaveButton
         template_id={template.id}

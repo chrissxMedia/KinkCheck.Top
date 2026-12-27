@@ -1,0 +1,11 @@
+---
+import type { TRData } from "../zod";
+import Check from "./Check.astro";
+import RatingPicker from "./RatingPicker.astro";
+
+type Props = TRData & { store?: string };
+const { kinks, store } = Astro.props;
+---
+
+<Check {kinks} />
+<RatingPicker {store} />

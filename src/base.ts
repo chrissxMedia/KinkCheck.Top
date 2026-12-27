@@ -9,12 +9,13 @@ export const ratings: string[] = [
     "hard limit",
 ];
 
-const valueForAllKinks = <T>({ kinks }: TRData, x: T) =>
-    kinks.map<T[][]>((c) => c[1].map((k) => k[1].map(() => x)));
+export function formatRating(rating: validRating) {
+    return Number.isInteger(rating) ? ratings[rating]
+        : `${ratings[Math.floor(rating)]} / ${ratings[Math.ceil(rating)]}`;
+}
 
 /** The runtime / template-specific representation of a check */
 export type kinkcheck = { ratings: validRating[][][] };
-export const defaultKinkcheck = (t: TRData): kinkcheck => ({ ratings: valueForAllKinks(t, 0) });
 
 type RatingWeight = (rating: validRating, other: validRating) => number;
 
@@ -55,14 +56,6 @@ export function match(
     };
 }
 
-function packIndexedValues<T>(indexedValues: [number, T][]): (T | undefined)[] {
-    if (!indexedValues.length) return [];
-    return indexedValues.reduce<T[]>((arr, [idx, val]) => {
-        arr[idx] = val;
-        return arr;
-    }, Array(indexedValues.map(([i]) => i).reduce((a, b) => a > b ? a : b) + 1));
-}
-
 export function updateCheck(oldCheck: checkData, newCheck: checkData): checkData {
     const ratings = Array(Math.max(oldCheck.ratings.length, newCheck.ratings.length));
     for (let i = 0; i < ratings.length; i++) {
@@ -72,30 +65,33 @@ export function updateCheck(oldCheck: checkData, newCheck: checkData): checkData
     return { ratings };
 }
 
-export function encodeKinkCheck({ kinks }: TRData, { ratings }: kinkcheck): checkData {
-    const r = packIndexedValues(kinks.flatMap(([, ks], cat) =>
-        ks.flatMap(([, , kid], i): [number, validRating[]][] => kid.length === 1
-            ? [[kid[0], ratings[cat][i]]]
-            : kid.map((id, p) => [id, [ratings[cat][i][p]]]))));
-    return { ratings: r.map(x => x ? (new Set(x).size === 1 ? x[0] : x) : []) } as checkData;
+export function encodeRow(data: checkData, ids: number[], values: validRating[]) {
+    if (ids.length === 1) {
+        data.ratings[ids[0]] = new Set(values).size === 1 ? values[0] : values;
+    } else {
+        ids.forEach((id, p) => data.ratings[id] = values[p]);
+    }
 }
 
-export function decodeKinkCheck({ kinks }: TRData, s: checkData): kinkcheck {
-    const { ratings } = defaultKinkcheck({ kinks });
-    ratings.forEach((_, cat) => {
-        ratings[cat].forEach((_, i) => {
-            const [, pos, kid] = kinks[cat][1][i];
-            for (let p = 0; p < pos.length; p++) {
-                const r = s.ratings[kid.length === 1 ? kid[0] : kid[p]] ?? [];
-                if (typeof r === "number") {
-                    ratings[cat][i][p] = r;
-                } else if (new Set(r).size === 1) {
-                    ratings[cat][i][p] = r[0];
-                } else if (kid.length === 1 && r.length === pos.length) {
-                    ratings[cat][i] = r;
-                }
-            }
-        });
+export function decodeRow(data: checkData, ids: number[], count: number): validRating[] {
+    return Array.from({ length: count }, (_, p) => {
+        const value = data.ratings[ids.length === 1 ? ids[0] : ids[p]];
+        if (typeof value === "number") return value;
+        if (!value) return 0;
+        if (new Set(value).size === 1) return value[0];
+        return ids.length === 1 && value.length === count ? value[p] : 0;
     });
+}
+
+export function encodeKinkCheck({ kinks }: TRData, { ratings }: kinkcheck): checkData {
+    const data: checkData = { ratings: [] };
+    kinks.forEach(([, rows], cat) => rows.forEach(([, , ids], i) =>
+        encodeRow(data, ids, ratings[cat][i])));
+    return data;
+}
+
+export function decodeKinkCheck({ kinks }: TRData, data: checkData): kinkcheck {
+    const ratings = kinks.map(([, rows]) =>
+        rows.map(([, positions, ids]) => decodeRow(data, ids, positions.length)));
     return { ratings };
 }

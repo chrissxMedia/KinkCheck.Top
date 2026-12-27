@@ -1,0 +1,47 @@
+---
+import type { kink, validRating } from "../zod";
+import Kink from "./Kink.astro";
+
+interface Props {
+    cat?: string;
+    kinks: kink[];
+    ratings?: validRating[][];
+}
+const { cat, kinks, ratings } = Astro.props;
+---
+
+<div class="category">
+    {cat && <h2>{cat}</h2>}
+    <table class="kinks">
+        <tbody>
+            {kinks.map((kink, i) => <Kink {kink} ratings={ratings?.[i]} />)}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    table {
+        border: 1px solid #333;
+        border-collapse: collapse;
+        font-size: 1.35em;
+    }
+
+    .category h2 {
+        margin-bottom: .25em;
+        margin-top: .375em;
+    }
+
+    .category {
+        min-width: 28%;
+    }
+
+    @media screen and (width <= 900px) {
+        :global(body:not(.screenshot)) .category {
+            overflow-x: auto;
+        }
+        :global(body:not(.screenshot)) .category,
+        :global(body:not(.screenshot)) table {
+            width: 100%;
+        }
+    }
+</style>
