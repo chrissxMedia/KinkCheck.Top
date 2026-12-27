@@ -37,7 +37,6 @@ interface Props {
 </Card>
 
 <script>
-    import { actions } from "astro:actions";
     import { showDialog } from "../dialog";
 
     function setupDeletion(card: HTMLElement) {
@@ -81,6 +80,7 @@ interface Props {
         confirm.addEventListener("click", async () => {
             confirm.disabled = true;
             try {
+                const { actions } = await import("astro:actions");
                 const { error } = await actions.check.delete({ id, deletionCode });
                 if (error) throw error;
                 try { localStorage.removeItem(key); } catch {}
