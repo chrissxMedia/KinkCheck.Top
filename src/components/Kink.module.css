@@ -1,5 +1,5 @@
 .tr {
-    border: 1px solid #303030;
+    border: 1px solid #333;
 }
 
 .td {
@@ -22,7 +22,7 @@
 }
 
 .desc {
-    background-color: rgb(var(--cmblack));
+    background-color: #222;
     color: white;
     display: none;
     margin: 0;

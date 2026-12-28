@@ -1,10 +1,10 @@
 :global(:root) {
-    --rating-0: #d0d0d0;
+    --rating-0: silver;
     --rating-1: #00e0e0;
     --rating-2: #00c020;
     --rating-3: #eeee20;
     --rating-4: #d02000;
-    --rating-5: #303030;
+    --rating-5: #333;
 }
 
 .clickable,
@@ -137,7 +137,7 @@
     max-height: 85dvh;
     margin: auto auto 0;
     padding: 0;
-    border: 1px solid #777;
+    border: 1px solid #666;
     border-radius: 12px 12px 0 0;
     background: #111;
     color: white;
@@ -173,7 +173,7 @@
     border: 1px solid #666;
     border-radius: 6px;
     padding: 8px 10px;
-    background: #181818;
+    background: #111;
     color: white;
     font: inherit;
     text-align: left;
@@ -191,7 +191,7 @@
     border-radius: 0.25em;
     margin: 0 0.5em;
     color: white;
-    background-color: #303030;
+    background-color: #333;
 }
 
 @media (width <= 360px) {
