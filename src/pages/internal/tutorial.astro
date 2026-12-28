@@ -1,5 +1,5 @@
 ---
-import { ExampleTable } from "../../components/KinkCheck";
+import ExampleTable from "../../components/ExampleTable.astro";
 import MarkdownLayout from "../../layouts/MarkdownLayout.astro";
 ---
 
@@ -20,10 +20,9 @@ import MarkdownLayout from "../../layouts/MarkdownLayout.astro";
 
     <ExampleTable
         kinks={[
-            ["Vaginal Fisting", ["give", "receive"], 6],
-            ["Fellatio/Blowjobs", ["receive", "give"], 0],
+            ["Vaginal Fisting", ["give", "receive"], [6], ""],
+            ["Fellatio/Blowjobs", ["receive", "give"], [0], ""],
         ]}
-        client:load
     />
 
     <p>

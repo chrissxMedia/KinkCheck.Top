@@ -1,0 +1,275 @@
+---
+import { formatRating } from "../base";
+
+interface Props {
+    store?: string;
+}
+const values = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
+---
+
+<dialog id="rating-picker" data-store={Astro.props.store} autofocus aria-labelledby="rating-title">
+    <div class="pickerContent">
+        <h2 id="rating-title"></h2>
+        <div class="options">
+            {values.map(value => (
+                <button type="button" value={value} aria-pressed="false">
+                    <span data-rating={value} aria-hidden="true"></span>
+                    <span>{formatRating(value)}</span>
+                </button>
+            ))}
+        </div>
+        <button type="button" class="cancel">Cancel</button>
+    </div>
+</dialog>
+
+<script>
+    import { decodeRow, encodeRow, formatRating, ratings, updateCheck } from "../base";
+    import type { checkData, validRating } from "../zod";
+
+    const picker = document.querySelector<HTMLDialogElement>("#rating-picker")!;
+    const options = picker.querySelectorAll<HTMLButtonElement>("button[value]");
+    const store = picker.dataset.store;
+    let selected: HTMLButtonElement;
+
+    function label(button: HTMLButtonElement) {
+        const name = button.closest("tr")!.cells[0].firstElementChild!.textContent;
+        const position = button.nextElementSibling?.textContent;
+        return position ? `${name}, ${position}` : name;
+    }
+
+    function render(button: HTMLButtonElement, rating: validRating) {
+        button.dataset.rating = String(rating);
+        button.ariaLabel = `${label(button)}, ${formatRating(rating)}`;
+    }
+
+    const rows = store ? Array.from(document.querySelectorAll<HTMLElement>("tr[data-kid]"), row => ({
+        ids: row.dataset.kid!.split(",").map(Number),
+        buttons: Array.from(row.querySelectorAll<HTMLButtonElement>("button[data-rating]")),
+    })) : [];
+
+    function read(key: string): checkData {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : { ratings: [] };
+    }
+
+    if (store) {
+        try {
+            const saved = read(store);
+            for (const { ids, buttons } of rows) {
+                const values = decodeRow(saved, ids, buttons.length);
+                buttons.forEach((button, p) => {
+                    if (values[p]) render(button, values[p]);
+                });
+            }
+        } catch (error) {
+            console.error("Could not restore ratings", error);
+        }
+    }
+
+    function setRating(button: HTMLButtonElement, rating: validRating) {
+        render(button, rating);
+        if (!store) return;
+        try {
+            const data: checkData = { ratings: [] };
+            for (const { ids, buttons } of rows) {
+                encodeRow(data, ids, buttons.map(b => Number(b.dataset.rating) as validRating));
+            }
+            localStorage.setItem(store, JSON.stringify(updateCheck(read(store), data)));
+        } catch (error) {
+            console.error("Could not save ratings", error);
+        }
+    }
+
+    function step(button: HTMLButtonElement, delta: number) {
+        let value = Number(button.dataset.rating) + delta;
+        const max = ratings.length - 1;
+        if (value === 0.5) value = delta > 0 ? 1 : 0;
+        else if (value > max) value = 0;
+        else if (value < 0) value = max;
+        setRating(button, value as validRating);
+    }
+
+    function inputMode() {
+        try {
+            const mode = document.documentElement.dataset.raterStep ?? localStorage.getItem("rater-step");
+            if (mode === "full" || mode === "half" || mode === "picker") return mode;
+        } catch {}
+        return navigator.maxTouchPoints > 0 ? "picker" : "full";
+    }
+
+    function activate(button: HTMLButtonElement, event: MouseEvent, held = false) {
+        const mode = inputMode();
+        if (event.button === 0 && mode === "picker") {
+            selected = button;
+            picker.querySelector("h2")!.textContent = label(button);
+            for (const option of options) {
+                option.ariaPressed = String(option.value === button.dataset.rating);
+            }
+            picker.showModal();
+            picker.scrollTop = 0;
+            return;
+        }
+        const half = (event.shiftKey || event.altKey || held) !== (mode === "half");
+        step(button, (event.button ? -1 : 1) * (half ? 0.5 : 1));
+    }
+
+    function outside(event: MouseEvent, element: Element) {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+    }
+
+    function rater(target: EventTarget | null) {
+        return target instanceof Element ? target.closest("[data-kid] .rater")?.querySelector("button") : null;
+    }
+
+    let press: { start: PointerEvent; button: HTMLButtonElement } | undefined;
+    let suppressClick = false;
+
+    document.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        suppressClick = false;
+        const button = rater(event.target);
+        press = button ? { start: event, button } : undefined;
+    });
+
+    function track(event: PointerEvent) {
+        if (!press || event.pointerId !== press.start.pointerId) return;
+        const { start, button } = press;
+        if (event.type === "pointercancel" || Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10
+            || outside(event, button.parentElement!)) {
+            suppressClick = true;
+            press = undefined;
+        } else if (event.type === "pointerup") {
+            press = undefined;
+            if (event.timeStamp - start.timeStamp >= 300) {
+                suppressClick = true;
+                activate(button, event, true);
+            }
+        }
+    }
+    document.addEventListener("pointermove", track);
+    document.addEventListener("pointercancel", track);
+    document.addEventListener("pointerup", track);
+
+    document.addEventListener("click", event => {
+        // A touch release can send its click to the picker that just opened under the finger.
+        if (suppressClick && event.detail !== 0) {
+            suppressClick = false;
+            return;
+        }
+        if (event.target === picker && outside(event, picker)) {
+            picker.close();
+            return;
+        }
+        if (!(event.target instanceof Element)) return;
+        const option = event.target.closest<HTMLButtonElement>("#rating-picker button");
+        if (option) {
+            if (option.value) setRating(selected, Number(option.value) as validRating);
+            picker.close();
+            return;
+        }
+        const button = rater(event.target);
+        if (button) activate(button, event);
+    });
+    document.addEventListener("contextmenu", event => {
+        const button = rater(event.target);
+        if (!button) return;
+        event.preventDefault();
+        if (event.pointerType === "touch" || event.pointerType === "pen"
+            || (press && press.start.pointerType !== "mouse")) return;
+        activate(button, event);
+    });
+    document.addEventListener("keydown", event => {
+        const button = rater(event.target);
+        if (!button) return;
+        if (/^[0-9]$/.test(event.key)) {
+            const x = Number(event.key);
+            setRating(button, (x && (x + 1) / 2) as validRating);
+        } else if (event.code === "Equal" || event.code === "Minus") {
+            step(button, event.code === "Equal" ? 0.5 : -0.5);
+        }
+    });
+    document.addEventListener("mousedown", event => {
+        if (rater(event.target)) event.preventDefault();
+    });
+    document.addEventListener("mouseover", event => {
+        const button = rater(event.target);
+        if (button && button !== rater(event.relatedTarget)) button.focus({ preventScroll: true, focusVisible: false });
+    });
+    document.addEventListener("mouseout", event => {
+        const button = rater(event.target);
+        if (button && button !== rater(event.relatedTarget)) button.blur();
+    });
+</script>
+
+<style>
+    dialog {
+        outline: none;
+        box-sizing: border-box;
+        width: min(600px, 100%);
+        max-height: 85dvh;
+        margin: auto auto 0;
+        padding: 0;
+        border: 1px solid #666;
+        border-radius: 12px 12px 0 0;
+        background: #111;
+        color: white;
+        font-size: 1rem;
+    }
+
+    dialog::backdrop {
+        background: #000b;
+    }
+
+    .pickerContent {
+        padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    dialog .pickerContent h2 {
+        font-size: 1.125rem;
+        margin: 0 0 16px;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .options > button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #666;
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: #111;
+        color: white;
+        font: inherit;
+        text-align: left;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .options > button[aria-pressed="true"] {
+        outline: 1px solid white;
+    }
+
+    .cancel {
+        border: 0;
+        padding: 0.5em;
+        border-radius: 0.25em;
+        margin: 0 0.5em;
+        color: white;
+        background-color: #333;
+    }
+
+    @media (width <= 360px) {
+        .options {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

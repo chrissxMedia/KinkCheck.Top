@@ -1,15 +1,15 @@
 # KinkCheck.Top
 
-A web app for filling out Templates, backed by Astro + Preact + Drizzle + SQLite.
+A web app for filling out Templates, backed by Astro + Drizzle + SQLite.
 
 ## Architecture (high level)
 
-| Layer | Tech | What it does |
-|---|---|---|
-| **Frontend** | Astro pages + Preact components | SSR-rendered pages with interactive UI islands |
-| **Actions** | Astro Actions | Public "API" at `/_actions/*`, will be used for saving Checks |
-| **Middleware** | Astro Middleware | Rate limiting & production gating on all Action calls |
-| **User Data** | Drizzle ORM + SQLite | Persistent Check storage |
+| Layer          | Tech                                  | What it does                                                  |
+| -------------- | ------------------------------------- | ------------------------------------------------------------- |
+| **Frontend**   | Astro components + vanilla JavaScript | Server-rendered pages with delegated rating controls          |
+| **Actions**    | Astro Actions                         | Public "API" at `/_actions/*`, will be used for saving Checks |
+| **Middleware** | Astro Middleware                      | Rate limiting & production gating on all Action calls         |
+| **User Data**  | Drizzle ORM + SQLite                  | Persistent Check storage                                      |
 
 For implementation details, conventions, and development commands see **[AGENTS.md](AGENTS.md)**.
 

@@ -1,0 +1,103 @@
+---
+import type { kink, validRating } from "../zod";
+import Rater from "./Rater.astro";
+
+interface Props {
+    kink: kink;
+    ratings?: validRating[];
+}
+const { kink: [name, positions, ids, description], ratings } = Astro.props;
+const descriptionId = `desc-${ids[0]}`;
+---
+
+<tr data-kid={ratings ? undefined : ids.join(",")}>
+    <td>
+        {description ? <>
+            <button type="button" popovertarget={descriptionId}>{name}</button>
+            <span id={descriptionId} popover="auto">{description}</span>
+        </> : <span>{name}</span>}
+    </td>
+    {positions.map((pos, p) => (
+        <td>
+            <Rater label={pos ? `${name}, ${pos}` : name} text={pos}
+                rating={ratings?.[p] ?? 0} interactive={!ratings} />
+        </td>
+    ))}
+    {positions.length === 1 && <td />}
+</tr>
+
+<style is:global>
+    .kinks tr {
+        border: 1px solid #333;
+    }
+
+    .kinks td:not(:empty) {
+        padding: .1em .05em .1em .4em;
+        position: relative;
+    }
+
+    .kinks td:last-child:not(:empty) {
+        padding-right: .4em;
+    }
+
+    .kinks [popovertarget] {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+    }
+
+    .kinks [popover] {
+        background-color: #222;
+        color: white;
+        display: none;
+        margin: 0;
+        border: 0;
+        padding: 0;
+        box-sizing: border-box;
+        width: min(300px, calc(100vw - 16px));
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        text-align: center;
+        border-radius: .5em;
+        position: absolute;
+        z-index: 1;
+        inset: 100% auto auto 0;
+    }
+
+    .kinks [popover]:popover-open {
+        display: block;
+        position: fixed;
+        inset: auto auto 8px 8px;
+    }
+
+    @media screen and (max-width: 900px) {
+        body:not(.screenshot) .kinks [popover] {
+            position: fixed;
+            top: auto;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: auto;
+            border-radius: 0;
+            padding: .25em .4em;
+            padding-bottom: max(.25em, env(safe-area-inset-bottom));
+        }
+    }
+
+    @media (hover: hover) {
+        .kinks td:hover [popover] {
+            display: block;
+        }
+    }
+
+    @media screen and (width >= 901px) and (hover: hover) {
+        .kinks [popovertarget] {
+            pointer-events: none;
+        }
+    }
+</style>

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`KinkCheck.Top` (often abbreviated as KCT) is an Astro-based web app built with Preact components that displays Templates and allows users to fill them out.
+`KinkCheck.Top` (often abbreviated as KCT) is an Astro web app that displays Templates and allows users to fill them out.
 
 ## Key Terminology
 
@@ -19,9 +19,7 @@ The middleware checks apply only to Astro Actions. They block Actions when `GIT_
 
 ## Code Style & Patterns
 
-Application scripts use TypeScript with a strict tsconfig. Preact components use `.tsx`; import from `"preact"` and `"preact/hooks"`, not React.
-
-Preact component CSS lives in a matching `.module.css` file. Import it as `styles` and use classes such as `styles.category`. Astro components and pages use scoped `<style>` blocks.
+Application scripts use TypeScript with a strict tsconfig. Astro components and pages use scoped `<style>` blocks.
 
 ## Database
 

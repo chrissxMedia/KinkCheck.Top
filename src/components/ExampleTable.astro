@@ -1,0 +1,12 @@
+---
+import type { kink } from "../zod";
+import Category from "./Category.astro";
+import RatingPicker from "./RatingPicker.astro";
+
+interface Props {
+    kinks: kink[];
+}
+---
+
+<Category kinks={Astro.props.kinks} />
+<RatingPicker />
